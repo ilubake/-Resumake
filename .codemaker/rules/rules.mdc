@@ -36,6 +36,11 @@ CodeMaker 对话 (AI 层) — 信息收集 & 内容优化
 - CSS 弹性: 三档排版密度自动切换 (`comfortable → standard → compact`)
 - 渲染验证: PDF 生成后检查页数，超出则逐级压缩重试 (最多3次)
 
+**AI 对话流程**:
+- 详见 `.codemaker/rules/conversation.mdc` — 定义 `/resume` 指令触发的对话流程
+- 触发方式：`/resume` 指令或"帮我做简历"等自然语言
+- 功能：引导用户收集信息 → 生成 JSON → 调用渲染流程
+
 ### 1.2 Application Entry Point
 
 - **CLI 入口**: `src/generate.py` → `main()` 函数

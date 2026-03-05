@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>赵子华 — 前端开发工程师</title>
+    <style>/* ═══════════════════════════════════════════════════════
+   一简 Resumake — Classic 模板样式
+   针对 Chrome Headless 打印优化
+   三档排版: comfortable / standard / compact
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 基础重置 ────────────────────────────────────────── */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
+                 "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+    color: #222;
+    line-height: 1.5;
+    font-size: 10pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+a {
+    color: #2a5db0;
+    text-decoration: none;
+}
+
+/* ── 简历容器 ────────────────────────────────────────── */
+.resume {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 14mm 18mm;
+    overflow: hidden;        /* 防止内容溢出 */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.header {
+    text-align: center;
+    padding-bottom: 6pt;
+    border-bottom: 1.5pt solid #333;
+    margin-bottom: 8pt;
+}
+
+.name {
+    font-size: 20pt;
+    font-weight: 700;
+    letter-spacing: 3pt;
+    margin-bottom: 4pt;
+    color: #111;
+}
+
+.contact-line {
+    font-size: 9pt;
+    color: #555;
+    line-height: 1.6;
+}
+
+.contact-line span {
+    display: inline;
+    white-space: nowrap;
+}
+
+.contact-line .sep {
+    margin: 0 5pt;
+    color: #bbb;
+}
+
+/* ── Section ─────────────────────────────────────────── */
+.section {
+    margin-bottom: 7pt;
+}
+
+.section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #111;
+    border-bottom: 1pt solid #ddd;
+    padding-bottom: 2pt;
+    margin-bottom: 5pt;
+    letter-spacing: 1.5pt;
+}
+
+/* ── Entry (工作/项目/教育) ──────────────────────────── */
+.entry {
+    margin-bottom: 6pt;
+}
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    margin-bottom: 2pt;
+    overflow: hidden;
+}
+
+.entry-title {
+    font-size: 10pt;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.entry-date {
+    font-size: 9pt;
+    color: #666;
+    white-space: nowrap;
+    margin-left: 10pt;
+    flex-shrink: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tech-stack {
+    font-size: 8.5pt;
+    color: #777;
+    margin-top: 1pt;
+    margin-bottom: 2pt;
+}
+
+/* ── Bullets ─────────────────────────────────────────── */
+.bullets {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.bullets li {
+    position: relative;
+    padding-left: 14pt;
+    margin-bottom: 1.5pt;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #333;
+}
+
+.bullets li::before {
+    content: "▸";
+    position: absolute;
+    left: 2pt;
+    top: 0;
+    color: #aaa;
+    font-size: 9pt;
+}
+
+/* ── Summary ─────────────────────────────────────────── */
+.summary {
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: #333;
+}
+
+/* ── Skills ──────────────────────────────────────────── */
+.skills-grid {
+    font-size: 9.5pt;
+}
+
+.skill-row {
+    margin-bottom: 2pt;
+    line-height: 1.45;
+}
+
+.skill-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.skill-items {
+    color: #555;
+}
+
+/* ═══════════════════════════════════════════════════════
+   打印样式 — Chrome Headless 核心
+   ═══════════════════════════════════════════════════════ */
+@page {
+    size: A4;
+    margin: 14mm 18mm;
+}
+
+@media print {
+    html, body {
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .resume {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;   /* 打印时边距由 @page margin 控制 */
+        overflow: hidden;
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Comfortable (默认, 最宽松)
+   ═══════════════════════════════════════════════════════ */
+/* comfortable 就是基础样式，不需要额外覆盖 */
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Standard (中等)
+   ═══════════════════════════════════════════════════════ */
+.layout-standard {
+    font-size: 9.5pt;
+    line-height: 1.4;
+}
+
+.layout-standard .name {
+    font-size: 18pt;
+    margin-bottom: 3pt;
+}
+
+.layout-standard .header {
+    margin-bottom: 6pt;
+    padding-bottom: 5pt;
+}
+
+.layout-standard .section {
+    margin-bottom: 5pt;
+}
+
+.layout-standard .section-title {
+    font-size: 10.5pt;
+    margin-bottom: 3pt;
+}
+
+.layout-standard .entry {
+    margin-bottom: 4pt;
+}
+
+.layout-standard .bullets li {
+    font-size: 9pt;
+    margin-bottom: 1pt;
+    line-height: 1.35;
+}
+
+.layout-standard .summary {
+    font-size: 9pt;
+    line-height: 1.4;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Compact (最紧凑)
+   ═══════════════════════════════════════════════════════ */
+.layout-compact {
+    font-size: 9pt;
+    line-height: 1.3;
+}
+
+.layout-compact .name {
+    font-size: 16pt;
+    margin-bottom: 2pt;
+    letter-spacing: 2pt;
+}
+
+.layout-compact .header {
+    margin-bottom: 4pt;
+    padding-bottom: 4pt;
+}
+
+.layout-compact .contact-line {
+    font-size: 8.5pt;
+}
+
+.layout-compact .section {
+    margin-bottom: 3pt;
+}
+
+.layout-compact .section-title {
+    font-size: 10pt;
+    margin-bottom: 2pt;
+    padding-bottom: 1pt;
+}
+
+.layout-compact .entry {
+    margin-bottom: 2pt;
+}
+
+.layout-compact .entry-date {
+    font-size: 8.5pt;
+}
+
+.layout-compact .bullets li {
+    font-size: 8.5pt;
+    margin-bottom: 0;
+    line-height: 1.25;
+    padding-left: 12pt;
+}
+
+.layout-compact .summary {
+    font-size: 8.5pt;
+    line-height: 1.3;
+}
+
+.layout-compact .skills-grid,
+.layout-compact .skill-row {
+    font-size: 8.5pt;
+    margin-bottom: 1pt;
+}</style>
+</head>
+<body class="layout-comfortable">
+    <div class="resume">
+
+        
+        <header class="header">
+            <h1 class="name">赵子华</h1>
+            <div class="contact-line">158-3669-0153 <span class="sep">|</span> i_lubake@163.com <span class="sep">|</span> 上海 <span class="sep">|</span> <a href="https://github.com/ilubake">GitHub</a>
+            </div>
+        </header>
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">个人简介</h2>
+            <p class="summary">5 年前端开发经验，擅长 React / Vue / React Native / Taro 多端开发。在网易《我的世界》项目中，独立负责 5 个核心前端项目的开发与维护，涵盖 PC 客户端内嵌 H5、移动端 RN 客户端、小程序跨端应用及运营管理后台，服务数百万游戏玩家。</p>
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">工作经历</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>网易</strong> — 前端开发工程师</span>
+                    <span class="entry-date">2023-04 – 至今</span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>负责《我的世界》PC 端 Launcher 内嵌 H5 模块（React 18 + TypeScript），实现活动中心、抽奖系统、仓库管理等核心功能，服务数百万 PC 端玩家</li>
+                    
+                    <li>基于 CEFSharp 设计并实现 H5 与 PC 客户端双向桥接通信架构，支持 20+ 种通信功能，采用动态 Token + MD5 签名保障请求安全</li>
+                    
+                    <li>使用 Three.js 实现 Minecraft 角色皮肤 3D 实时预览组件，支持模型旋转与动画播放，结合资源缓存策略优化加载性能</li>
+                    
+                    <li>主导基岩版资源中心跨端应用（Taro 3 + React），一套代码同时运行微信小程序与 H5，实现 15+ 分包按需加载，首屏加载优化 40%</li>
+                    
+                    <li>开发 React Native 移动端客户端，负责核心页面与组件的 TypeScript 重构及功能迭代</li>
+                    
+                </ul>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">项目经历</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title">
+                        <strong>MC PC 端 Launcher H5 活动系统</strong> — 核心开发
+                    </span>
+                    <span class="entry-date">React 18 / TypeScript / Redux Toolkit / Three.js / SCSS
+                    </span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>基于 Redux Entity Adapter 实现抽奖奖品数据规范化管理，配合虚拟列表优化大量数据渲染性能</li>
+                    
+                    <li>封装统一请求层，实现请求缓存去重（50ms 防抖）、AbortController 中断管理及动态 Token 注入</li>
+                    
+                    <li>实现路由级代码分割与 React.lazy 懒加载，结合 Webpack SplitChunks 分离第三方库，构建产物体积减少 30%</li>
+                    
+                </ul>
+                
+            </div>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title">
+                        <strong>MC 基岩版资源中心（跨端小程序）</strong> — 核心开发
+                    </span>
+                    <span class="entry-date">Taro 3 / React 17 / Redux Toolkit / TypeScript / Less
+                    </span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>设计跨端统一架构，通过条件编译与平台文件后缀方案处理微信小程序与 H5 的平台差异</li>
+                    
+                    <li>自研 JS 瀑布流布局组件，解决小程序环境不支持 CSS Grid masonry 的问题</li>
+                    
+                    <li>封装 useRequest / usePagingData 等自定义 Hooks，实现请求状态管理与分页数据自动化加载</li>
+                    
+                </ul>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">教育背景</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>商丘师范学院</strong> — 本科 · 社会工作</span>
+                    <span class="entry-date">2017-09 – 2021-06</span>
+                </div>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">专业技能</h2>
+            <div class="skills-grid">
+                
+                <div class="skill-row">
+                    <span class="skill-label">前端框架：</span>
+                    <span class="skill-items">React 18、Vue 2、React Native、Taro 3</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span class="skill-label">语言：</span>
+                    <span class="skill-items">TypeScript、JavaScript (ES6+)、HTML5、CSS3 / SCSS / Less</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span class="skill-label">状态管理：</span>
+                    <span class="skill-items">Redux Toolkit、Vuex、Zustand</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span class="skill-label">工程化：</span>
+                    <span class="skill-items">Webpack、Babel、ESLint、Prettier、GitLab CI/CD、Docker</span>
+                </div>
+                
+            </div>
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">其他</h2>
+            
+            <div class="skill-row">
+                <span class="skill-label">其他技能：</span>
+                <span class="skill-items">Three.js 3D 渲染、CEFSharp 桥接通信、微信小程序开发</span>
+            </div>
+            
+            <div class="skill-row">
+                <span class="skill-label">语言：</span>
+                <span class="skill-items">中文（母语）、英文（读写）</span>
+            </div>
+            
+        </section>
+        
+
+    </div>
+</body>
+</html>

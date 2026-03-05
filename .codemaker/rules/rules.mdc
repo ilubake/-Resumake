@@ -1,0 +1,621 @@
+---
+description: AI coding guidance and rules for this repository.
+alwaysApply: true
+---
+<rule>
+
+# 一简 Resumake — AI Coding Rules
+
+## 1. High-Level Overview
+
+### 1.1 Architecture
+
+一简 Resumake 是一个 AI 驱动的一页简历生成器，采用 MVVM 数据驱动架构：
+
+```
+CodeMaker 对话 (AI 层) — 信息收集 & 内容优化
+        │
+        ▼
+  resume.json (Model — Single Source of Truth)
+        │
+        ▼
+  Pydantic 校验 → Jinja2 HTML 渲染 → CDP/WeasyPrint PDF 生成
+  (ViewModel)        (View: HTML)       (View: PDF)
+```
+
+**核心流水线 (6 步)**:
+1. **加载 JSON** — `Resume.model_validate(raw)` Pydantic v2 校验
+2. **容量检查** — `check_capacity()` 评估内容量（underfilled/good/saturated），GOOD 等级交互确认
+3. **HTML 预览** — Jinja2 模板渲染 → 自动打开浏览器
+4. **用户确认** — 交互式 y/n/r 确认预览
+5. **生成 PDF** — CDP `Page.printToPDF` 或 WeasyPrint，含一页适配循环
+6. **保存 JSON** — 输出最终 resume.json (layout_mode 可能已被调整)
+
+**一页保障三层防线**:
+- AI 层: 内容容量约束 (≤3段工作 / ≤3条bullet / ≤80字)
+- CSS 弹性: 三档排版密度自动切换 (`comfortable → standard → compact`)
+- 渲染验证: PDF 生成后检查页数，超出则逐级压缩重试 (最多3次)
+
+### 1.2 Application Entry Point
+
+- **CLI 入口**: `src/generate.py` → `main()` 函数
+- **运行命令**: `python -m src.generate -i input/resume.json -o output`
+- **Docker 入口**: `ENTRYPOINT ["python", "-m", "src.generate"]`
+
+### 1.3 Project Structure
+
+```
+src/
+├── __init__.py
+├── generate.py                        # CLI 入口 (argparse + 流程控制)
+├── models/
+│   ├── __init__.py
+│   └── resume.py                      # Pydantic v2 数据模型 (Single Source of Truth)
+├── generator/
+│   ├── __init__.py
+│   ├── renderer.py                    # Jinja2 HTML 渲染器
+│   ├── capacity_checker.py            # 内容容量检查器 (一页上限评估)
+│   ├── page_fitter.py                 # 一页适配循环 (核心逻辑)
+│   ├── pdf_generator.py               # WeasyPrint PDF 引擎 (Docker 环境)
+│   └── playwright_pdf_generator.py    # CDP PDF 引擎 (Windows 本地环境)
+├── templates/
+│   └── classic/
+│       ├── template.html              # Jinja2 模板
+│       └── style.css                  # 三档排版密度 CSS
+tests/
+├── test_models.py                     # 数据模型测试
+├── test_renderer.py                   # HTML 渲染测试
+├── test_page_fitter.py                # 一页适配逻辑测试
+├── test_capacity_checker.py           # 容量检查器测试
+├── test_generate.py                   # CLI 入口测试
+└── test_playwright_pdf.py             # CDP PDF 引擎工具函数测试
+```
+
+---
+
+## 2. Code Style & Consistency Enforcers
+
+### 2.1 Naming Conventions
+
+| Element         | Convention            | Examples                                          |
+|-----------------|-----------------------|---------------------------------------------------|
+| **Files**       | `snake_case.py`       | `page_fitter.py`, `pdf_generator.py`              |
+| **Classes**     | `PascalCase`          | `Resume`, `BasicInfo`, `SimpleWebSocket`          |
+| **Enums**       | `PascalCase` class, `UPPER_CASE` members | `LayoutMode.COMFORTABLE`        |
+| **Functions**   | `snake_case`          | `render_html()`, `fit_one_page()`                 |
+| **Private funcs** | `_leading_underscore` | `_get_pdf_engine()`, `_find_browser()`           |
+| **Constants**   | `UPPER_SNAKE_CASE`    | `MAX_RETRIES`, `MARGIN_TOP`, `TEMPLATES_DIR`      |
+| **Variables**   | `snake_case`          | `html_path`, `output_dir`, `page_count`           |
+| **Test files**  | `test_<module>.py`    | `test_models.py`, `test_renderer.py`              |
+| **Test classes**| `Test<Feature>`       | `TestLayoutMode`, `TestFitOnePage`                |
+| **Test methods**| `test_<scenario>`     | `test_first_try_success`, `test_missing_name_raises` |
+
+### 2.2 File Header Standards
+
+**Every Python source file MUST start with a module-level docstring** in this format:
+
+```python
+"""一简 Resumake — <模块简述>
+
+<详细描述（如有）>
+"""
+```
+
+**Test files** use single-line docstring:
+```python
+"""一简 Resumake — <被测模块> 单元测试"""
+```
+
+### 2.3 Imports
+
+Every source file MUST include `from __future__ import annotations` as the **first import** (after docstring):
+
+```python
+"""Module docstring"""
+
+from __future__ import annotations      # ← 必须第一行 import
+
+import json                              # ← 标准库 (按字母排序)
+import sys
+from pathlib import Path
+
+from pydantic import BaseModel, Field   # ← 第三方库
+
+from src.models.resume import Resume    # ← 项目内部模块
+from src.generator.renderer import render_html
+```
+
+**Import ordering (3 groups, blank line between each)**:
+1. Standard library (`import json`, `from pathlib import Path`)
+2. Third-party (`from pydantic import BaseModel`, `from jinja2 import Environment`)
+3. Internal (`from src.models.resume import Resume`)
+
+### 2.4 Type Hinting
+
+- **All public function signatures MUST have full type annotations** (parameters + return type).
+- **Private functions** (`_prefixed`) should also have type annotations.
+- Use `from __future__ import annotations` for modern syntax (`list[str]` instead of `List[str]`).
+- Use `Optional[T]` from `typing` for nullable fields.
+- Pydantic models use `Field(...)` with `description=` for documentation.
+
+```python
+# ✅ Correct
+def render_html(resume: Resume) -> str:
+def fit_one_page(resume: Resume, output_dir: Path) -> tuple[str, Path, LayoutMode]:
+def _find_free_port() -> int:
+
+# ❌ Wrong — missing type hints
+def render_html(resume):
+def fit_one_page(resume, output_dir):
+```
+
+### 2.5 Comment Style
+
+- **Section separators** use box-drawing characters:
+  ```python
+  # ── Section Name ──────────────────────────────────
+  ```
+- **Major section separators** (in files with multiple logical sections):
+  ```python
+  # ═══════════════════════════════════════════════════════
+  # Section Name
+  # ═══════════════════════════════════════════════════════
+  ```
+- **CSS section separators** follow the same pattern:
+  ```css
+  /* ── Section Name ────────────────────────────────────── */
+  /* ═══════════════════════════════════════════════════════ */
+  ```
+- Use inline comments sparingly; prefer docstrings for functions.
+
+### 2.6 Indentation & Formatting
+
+- **Python**: 4-space indentation. No tabs.
+- **HTML/Jinja2**: 4-space indentation.
+- **CSS**: 4-space indentation.
+- **YAML/JSON**: 2-space indentation.
+- Maximum line length: ~100 characters (soft limit).
+- Use trailing commas in multi-line collections.
+
+---
+
+## 3. Rapid Reference & Context Map
+
+### 3.1 Core Utilities — Exact Signatures
+
+```python
+# src/generator/renderer.py
+def render_html(resume: Resume) -> str:
+    """将 Resume 模型渲染为完整 HTML 字符串（含内联 CSS）。"""
+
+# src/generator/page_fitter.py
+def fit_one_page(resume: Resume, output_dir: Path) -> tuple[str, Path, LayoutMode]:
+    """尝试生成严格一页的 PDF，自动逐级压缩 layout_mode 并重试。"""
+
+# src/generator/page_fitter.py
+def _get_pdf_engine() -> Callable[[str, Path], int]:
+    """自动选择 PDF 引擎: WeasyPrint → CDP，返回 generate_pdf 函数。"""
+
+# src/generator/pdf_generator.py (WeasyPrint)
+def generate_pdf(html: str, output_path: Path) -> int:
+    """HTML → PDF (WeasyPrint)，返回页数。"""
+
+# src/generator/playwright_pdf_generator.py (CDP)
+def generate_pdf(html: str, output_path: Path) -> int:
+    """HTML → PDF (CDP Page.printToPDF)，返回页数。"""
+
+# src/generator/capacity_checker.py
+def check_capacity(resume: Resume) -> CapacityResult:
+    """评估内容容量等级 (UNDERFILLED/GOOD/SATURATED)。"""
+
+# src/generate.py
+def _open_preview(html_path: Path) -> None:
+    """在默认浏览器中打开 HTML 预览。"""
+
+def _confirm_preview(html_path: Path) -> bool:
+    """交互式确认预览效果 (y/n/r)，返回 True=继续 / False=取消。"""
+
+def _confirm_capacity(result: CapacityResult) -> bool:
+    """根据容量等级交互确认，UNDERFILLED/SATURATED 自动继续，GOOD 询问用户。"""
+
+def _save_json(resume: Resume, output_dir: Path) -> None:
+    """保存最终 JSON 到 output_dir/resume.json。"""
+```
+
+### 3.2 Key Constants
+
+```python
+# src/generator/page_fitter.py
+MAX_RETRIES = 3                          # 一页适配最大重试次数
+_LAYOUT_CASCADE = [                      # 压缩梯度顺序
+    LayoutMode.COMFORTABLE,
+    LayoutMode.STANDARD,
+    LayoutMode.COMPACT,
+]
+
+# src/generator/playwright_pdf_generator.py — PDF 边距 (英寸)
+MARGIN_TOP    = 0.55   # ≈ 14mm
+MARGIN_BOTTOM = 0.55   # ≈ 14mm
+MARGIN_LEFT   = 0.71   # ≈ 18mm
+MARGIN_RIGHT  = 0.71   # ≈ 18mm
+
+# src/generator/renderer.py
+TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+
+# src/generator/capacity_checker.py — 容量阈值
+MAX_WORK_ENTRIES   = 3    # 工作经历段数上限
+MAX_TOTAL_BULLETS  = 12   # 总 bullet 数上限
+MAX_AVG_BULLET_LEN = 60   # bullet 平均字符数上限
+MAX_FILLED_SECTIONS = 6   # 非空板块数上限
+MIN_FILLED_SECTIONS = 3   # 不足判定：板块下限
+MIN_TOTAL_BULLETS   = 4   # 不足判定：bullet 下限
+
+# src/models/resume.py — LayoutMode 枚举值
+LayoutMode.COMFORTABLE = "comfortable"
+LayoutMode.STANDARD    = "standard"
+LayoutMode.COMPACT     = "compact"
+```
+
+### 3.3 Common Entity/Object Access
+
+```python
+# 加载简历数据 (JSON → Pydantic Model)
+from src.models.resume import Resume
+raw = json.loads(Path("input/resume.json").read_text(encoding="utf-8"))
+resume = Resume.model_validate(raw)
+
+# 访问简历各部分
+resume.meta                    # Meta: target_position, template, layout_mode
+resume.basic_info              # BasicInfo: name, phone, email, location, links
+resume.summary                 # str: 个人简介
+resume.work_experience         # list[WorkExperience]: 工作经历
+resume.projects                # list[Project]: 项目经历
+resume.education               # list[Education]: 教育背景
+resume.skills                  # Skills: .categories → list[SkillCategory]
+resume.additional              # list[AdditionalItem]: 附加信息
+
+# 修改排版模式 (page_fitter 需要此能力)
+resume.meta.layout_mode = LayoutMode.COMPACT
+
+# 序列化回 JSON
+resume.model_dump_json(indent=2, by_alias=True)
+```
+
+### 3.4 Pydantic Model Hierarchy
+
+```
+Resume (根模型)
+├── meta: Meta
+│   ├── target_position: str
+│   ├── template: str = "classic"
+│   └── layout_mode: LayoutMode = COMFORTABLE
+├── basic_info: BasicInfo
+│   ├── name: str
+│   ├── phone: Optional[str]
+│   ├── email: Optional[str]
+│   ├── location: Optional[str]
+│   └── links: list[Link]
+│       ├── label: str (required)
+│       └── url: str (required)
+├── summary: str
+├── work_experience: list[WorkExperience]
+│   ├── company: str (required)
+│   ├── title: str (required)
+│   ├── start_date: str (required)
+│   ├── end_date: str = "至今"
+│   └── bullets: list[str]
+├── projects: list[Project]
+│   ├── name: str (required)
+│   ├── role: Optional[str]
+│   ├── tech_stack: list[str]
+│   └── bullets: list[str]
+├── education: list[Education]
+│   ├── school: str (required)
+│   ├── degree: str
+│   ├── major: str
+│   ├── start_date: str
+│   ├── end_date: str
+│   └── highlights: list[str]
+├── skills: Skills
+│   └── categories: list[SkillCategory]
+│       ├── name: str (required)
+│       └── items: list[str]
+└── additional: list[AdditionalItem]
+    ├── category: str (required)
+    └── items: list[str]
+```
+
+---
+
+## 4. Application-Specific Patterns
+
+### 4.1 PDF Engine Auto-Detection
+
+The system supports two PDF engines with automatic fallback:
+1. **WeasyPrint** (preferred in Docker) — `src/generator/pdf_generator.py`
+2. **CDP (Chrome/Edge Headless)** (preferred on Windows) — `src/generator/playwright_pdf_generator.py`
+
+Both engines expose the **same interface**: `generate_pdf(html: str, output_path: Path) -> int`
+
+**Rule**: When adding a new PDF engine, it MUST implement this exact signature and return the PDF page count as `int`.
+
+### 4.2 Lifecycle: Flow Control Pattern
+
+The CLI follows a strict **preview-before-commit** pattern:
+
+```
+Load JSON → Validate → Render HTML → Open Preview → User Confirms → Generate PDF → Save JSON
+                                          │                │
+                                          │   [n] Cancel ──┘── sys.exit(0)
+                                          │   [r] Reopen ──→ _open_preview() → loop
+                                          └── [--yes flag] → skip confirmation
+```
+
+**Rules**:
+- HTML preview MUST be generated BEFORE PDF generation.
+- User MUST confirm preview before PDF is created (unless `--yes` flag).
+- `--html-only` mode skips PDF generation entirely.
+- Cancellation is a **clean exit** (exit code 0), not an error.
+
+### 4.3 One-Page Fitting Algorithm
+
+```python
+# Pattern: Cascading retry with progressive compression
+for attempt in range(MAX_RETRIES):
+    target_mode = _LAYOUT_CASCADE[min(current_idx + attempt, len(_LAYOUT_CASCADE) - 1)]
+    resume.meta.layout_mode = target_mode
+    html = render_html(resume)
+    page_count = generate_pdf(html, pdf_path)
+    if page_count == 1:
+        return html, pdf_path, target_mode
+raise RuntimeError("尝试 N 次仍无法压缩至 1 页")
+```
+
+**Rules**:
+- NEVER skip the cascade; always start from the user's chosen mode and compress downward.
+- The `resume.meta.layout_mode` is **mutated** during fitting — this is intentional.
+- If all 3 modes fail, raise `RuntimeError` with a user-friendly Chinese message.
+
+### 4.4 Resource Cleanup Pattern (CDP Engine)
+
+The CDP engine manages external processes and temporary files. Cleanup is **critical**:
+
+```python
+proc = subprocess.Popen(cmd, ...)
+try:
+    ws = SimpleWebSocket(ws_url)
+    ws.connect()
+    try:
+        # ... CDP operations ...
+    finally:
+        ws.close()                          # Always close WebSocket
+finally:
+    proc.terminate()                         # Always terminate browser
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()                          # Force kill if needed
+    Path(html_tmp).unlink(missing_ok=True)   # Clean temp HTML
+    shutil.rmtree(user_data_dir, ignore_errors=True)  # Clean browser profile
+```
+
+**Rules**:
+- ALWAYS use nested `try/finally` blocks for browser process and WebSocket.
+- ALWAYS clean up temporary files (`html_tmp`) and directories (`user_data_dir`).
+- Use `missing_ok=True` and `ignore_errors=True` in cleanup to avoid masking primary exceptions.
+
+### 4.5 Error Handling Patterns
+
+```python
+# Pattern 1: File not found → stderr + sys.exit(1)
+if not input_path.exists():
+    print(f"[错误] 文件不存在: {input_path}", file=sys.stderr)
+    sys.exit(1)
+
+# Pattern 2: Missing template → FileNotFoundError
+if not template_dir.exists():
+    raise FileNotFoundError(f"模板目录不存在: {template_dir}")
+
+# Pattern 3: No PDF engine available → RuntimeError with install instructions
+raise RuntimeError(
+    "没有可用的 PDF 引擎。请安装 weasyprint 或 playwright:\n"
+    "  pip install weasyprint   (需要 GTK3 系统依赖)\n"
+    "  pip install playwright && playwright install chromium"
+)
+
+# Pattern 4: CDP errors → RuntimeError with context
+if "error" in resp:
+    raise RuntimeError(f"CDP printToPDF 错误: {resp['error']}")
+
+# Pattern 5: Interactive interruption → graceful return False
+except (EOFError, KeyboardInterrupt):
+    print("\n[取消] 用户中断操作")
+    return False
+```
+
+**Console output prefixes** (MUST use consistently):
+- `[OK]` — success
+- `[PDF]` — PDF engine status
+- `[错误]` — fatal error (to stderr)
+- `[取消]` — user cancellation
+- `[提示]` — informational hint
+
+### 4.6 Pydantic Model Rules
+
+- All models inherit from `pydantic.BaseModel`.
+- Use `Field(...)` for required fields, `Field(default)` for optional.
+- Every field MUST have `description=` parameter for documentation.
+- Use `default_factory=list` for mutable defaults (lists).
+- Optional fields use `Optional[T]` from `typing`, NOT `T | None`.
+- The root model `Resume` uses `default_factory` for all sub-models to allow `Resume()` with no args.
+- Enums inherit from `(str, Enum)` for JSON serialization compatibility.
+
+### 4.7 Jinja2 Template Rules
+
+- Templates live in `src/templates/<template_name>/` directory.
+- Each template MUST contain `template.html` and `style.css`.
+- CSS is injected inline via `{{ css }}` in the `<style>` tag.
+- Layout mode is applied via body class: `<body class="layout-{{ layout_mode }}">`.
+- Template variables: `resume` (Resume model), `css` (CSS string), `layout_mode` (string).
+- Use Jinja2 `{% if %}` guards for optional sections (summary, projects, additional).
+- Jinja2 autoescape is **disabled** (`autoescape=False`) — templates are trusted.
+
+---
+
+## 5. Developer Workflows
+
+### 5.1 Setup
+
+```bash
+# Windows (local development)
+pip install -r requirements.txt
+
+# Docker (production / WeasyPrint)
+docker compose build
+```
+
+### 5.2 Running
+
+```bash
+# Generate PDF (with preview confirmation)
+python -m src.generate -i input/resume.example.json -o output
+
+# Generate PDF (skip confirmation)
+python -m src.generate -i input/resume.example.json -o output --yes
+
+# HTML preview only
+python -m src.generate -i input/resume.example.json -o output --html-only
+
+# Docker
+docker compose run --rm resumake -i /app/input/resume.json -o /app/output
+```
+
+### 5.3 Running Tests
+
+```bash
+# Run all tests
+py -3 -m pytest tests/ -v
+
+# Run a single test file
+py -3 -m pytest tests/test_models.py -v
+
+# Run a single test class
+py -3 -m pytest tests/test_models.py::TestLayoutMode -v
+
+# Run a single test case
+py -3 -m pytest tests/test_models.py::TestLayoutMode::test_values -v
+
+# Run with output
+py -3 -m pytest tests/ -v -s
+```
+
+### 5.4 Scaffolding: New Test Case
+
+```python
+"""一简 Resumake — <被测模块名> 单元测试"""
+
+import json
+import pytest
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+from src.models.resume import Resume, LayoutMode
+
+
+EXAMPLE_JSON = Path(__file__).resolve().parent.parent / "input" / "resume.example.json"
+
+
+@pytest.fixture
+def example_resume() -> Resume:
+    """加载示例 JSON 为 Resume 实例。"""
+    raw = json.loads(EXAMPLE_JSON.read_text(encoding="utf-8"))
+    return Resume.model_validate(raw)
+
+
+class TestFeatureName:
+    """测试 <功能名>。"""
+
+    def test_basic_scenario(self, example_resume):
+        """<基本场景描述>。"""
+        # Arrange
+        # ...
+        # Act
+        result = ...
+        # Assert
+        assert result == expected
+
+    def test_edge_case_raises(self):
+        """<异常场景描述>。"""
+        with pytest.raises(ExpectedException):
+            ...
+```
+
+### 5.5 Scaffolding: New Pydantic Model
+
+```python
+class NewModel(BaseModel):
+    """<模型描述>"""
+    required_field: str = Field(..., description="<字段描述>")
+    optional_field: Optional[str] = Field(None, description="<字段描述>")
+    list_field: list[str] = Field(default_factory=list, description="<字段描述>")
+```
+
+### 5.6 Scaffolding: New PDF Engine
+
+```python
+"""<引擎名> PDF 生成器
+
+<引擎描述>
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+
+def generate_pdf(html: str, output_path: Path) -> int:
+    """将 HTML 字符串渲染为 PDF 并写入磁盘。
+
+    Args:
+        html: 完整 HTML 字符串。
+        output_path: PDF 输出路径。
+
+    Returns:
+        PDF 页数。
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # ... implementation ...
+    return page_count
+```
+
+### 5.7 Scaffolding: New Template
+
+To add a new template (e.g., `modern`):
+
+1. Create directory: `src/templates/modern/`
+2. Create `template.html` with Jinja2 syntax (use `{{ resume.* }}`, `{{ css }}`, `{{ layout_mode }}`)
+3. Create `style.css` with three layout density classes:
+   - `.layout-comfortable` (default, no override needed)
+   - `.layout-standard { ... }`
+   - `.layout-compact { ... }`
+4. Test with: `python -m src.generate -i input/resume.example.json -o output --html-only`
+   (after setting `"template": "modern"` in the JSON)
+
+---
+
+## 6. Critical Rules Summary
+
+1. **`from __future__ import annotations`** — MUST be the first import in every `.py` file.
+2. **File docstrings** — MUST start with `"""一简 Resumake — ...`.
+3. **PDF engine interface** — MUST be `generate_pdf(html: str, output_path: Path) -> int`.
+4. **resume.json is the Single Source of Truth** — all content flows from JSON through Pydantic.
+5. **`layout_mode` is mutable** — `page_fitter` modifies it in-place during fitting. This is by design.
+6. **Cleanup is mandatory** — any subprocess or temp file MUST have a `try/finally` cleanup block.
+7. **All file I/O uses `encoding="utf-8"`** — Chinese content requires explicit UTF-8.
+8. **Console output uses bracketed prefixes** — `[OK]`, `[PDF]`, `[错误]`, `[取消]`, `[提示]`.
+9. **Mock the PDF engine in tests** — use `@patch("src.generator.page_fitter._get_pdf_engine")` to avoid needing a real browser.
+10. **Mock `webbrowser.open` in tests** — prevent browsers from opening during test runs.
+11. **Test fixtures use `EXAMPLE_JSON`** — always reference `input/resume.example.json` via `Path(__file__).resolve().parent.parent / "input" / "resume.example.json"`.
+12. **Zero hallucination** — only use APIs, constants, and patterns that exist in this codebase. Do not invent Pydantic fields, function signatures, or CLI flags.
+
+</rule>

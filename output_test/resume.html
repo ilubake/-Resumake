@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>张三 — 高级后端工程师</title>
+    <style>/* ═══════════════════════════════════════════════════════
+   一简 Resumake — Classic 模板样式
+   针对 Chrome Headless 打印优化
+   三档排版: comfortable / standard / compact
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 基础重置 ────────────────────────────────────────── */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
+                 "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+    color: #222;
+    line-height: 1.5;
+    font-size: 10pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+a {
+    color: #2a5db0;
+    text-decoration: none;
+}
+
+/* ── 简历容器 ────────────────────────────────────────── */
+.resume {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 14mm 18mm;
+    overflow: hidden;        /* 防止内容溢出 */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.header {
+    text-align: center;
+    padding-bottom: 6pt;
+    border-bottom: 1.5pt solid #333;
+    margin-bottom: 8pt;
+}
+
+.name {
+    font-size: 20pt;
+    font-weight: 700;
+    letter-spacing: 3pt;
+    margin-bottom: 4pt;
+    color: #111;
+}
+
+.contact-line {
+    font-size: 9pt;
+    color: #555;
+    line-height: 1.6;
+}
+
+.contact-line span {
+    display: inline;
+    white-space: nowrap;
+}
+
+.contact-line .sep {
+    margin: 0 5pt;
+    color: #bbb;
+}
+
+/* ── Section ─────────────────────────────────────────── */
+.section {
+    margin-bottom: 7pt;
+}
+
+.section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #111;
+    border-bottom: 1pt solid #ddd;
+    padding-bottom: 2pt;
+    margin-bottom: 5pt;
+    letter-spacing: 1.5pt;
+}
+
+/* ── Entry (工作/项目/教育) ──────────────────────────── */
+.entry {
+    margin-bottom: 6pt;
+}
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    margin-bottom: 2pt;
+    overflow: hidden;
+}
+
+.entry-title {
+    font-size: 10pt;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.entry-date {
+    font-size: 9pt;
+    color: #666;
+    white-space: nowrap;
+    margin-left: 10pt;
+    flex-shrink: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tech-stack {
+    font-size: 8.5pt;
+    color: #777;
+    margin-top: 1pt;
+    margin-bottom: 2pt;
+}
+
+/* ── Bullets ─────────────────────────────────────────── */
+.bullets {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.bullets li {
+    position: relative;
+    padding-left: 14pt;
+    margin-bottom: 1.5pt;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #333;
+}
+
+.bullets li::before {
+    content: "▸";
+    position: absolute;
+    left: 2pt;
+    top: 0;
+    color: #aaa;
+    font-size: 9pt;
+}
+
+/* ── Summary ─────────────────────────────────────────── */
+.summary {
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: #333;
+}
+
+/* ── Skills ──────────────────────────────────────────── */
+.skills-grid {
+    font-size: 9.5pt;
+}
+
+.skill-row {
+    margin-bottom: 2pt;
+    line-height: 1.45;
+}
+
+.skill-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.skill-items {
+    color: #555;
+}
+
+/* ═══════════════════════════════════════════════════════
+   打印样式 — Chrome Headless 核心
+   ═══════════════════════════════════════════════════════ */
+@page {
+    size: A4;
+    margin: 14mm 18mm;
+}
+
+@media print {
+    html, body {
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .resume {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;   /* 打印时边距由 @page margin 控制 */
+        overflow: hidden;
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Comfortable (默认, 最宽松)
+   ═══════════════════════════════════════════════════════ */
+/* comfortable 就是基础样式，不需要额外覆盖 */
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Standard (中等)
+   ═══════════════════════════════════════════════════════ */
+.layout-standard {
+    font-size: 9.5pt;
+    line-height: 1.4;
+}
+
+.layout-standard .name {
+    font-size: 18pt;
+    margin-bottom: 3pt;
+}
+
+.layout-standard .header {
+    margin-bottom: 6pt;
+    padding-bottom: 5pt;
+}
+
+.layout-standard .section {
+    margin-bottom: 5pt;
+}
+
+.layout-standard .section-title {
+    font-size: 10.5pt;
+    margin-bottom: 3pt;
+}
+
+.layout-standard .entry {
+    margin-bottom: 4pt;
+}
+
+.layout-standard .bullets li {
+    font-size: 9pt;
+    margin-bottom: 1pt;
+    line-height: 1.35;
+}
+
+.layout-standard .summary {
+    font-size: 9pt;
+    line-height: 1.4;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   排版密度 — Compact (最紧凑)
+   ═══════════════════════════════════════════════════════ */
+.layout-compact {
+    font-size: 9pt;
+    line-height: 1.3;
+}
+
+.layout-compact .name {
+    font-size: 16pt;
+    margin-bottom: 2pt;
+    letter-spacing: 2pt;
+}
+
+.layout-compact .header {
+    margin-bottom: 4pt;
+    padding-bottom: 4pt;
+}
+
+.layout-compact .contact-line {
+    font-size: 8.5pt;
+}
+
+.layout-compact .section {
+    margin-bottom: 3pt;
+}
+
+.layout-compact .section-title {
+    font-size: 10pt;
+    margin-bottom: 2pt;
+    padding-bottom: 1pt;
+}
+
+.layout-compact .entry {
+    margin-bottom: 2pt;
+}
+
+.layout-compact .entry-date {
+    font-size: 8.5pt;
+}
+
+.layout-compact .bullets li {
+    font-size: 8.5pt;
+    margin-bottom: 0;
+    line-height: 1.25;
+    padding-left: 12pt;
+}
+
+.layout-compact .summary {
+    font-size: 8.5pt;
+    line-height: 1.3;
+}
+
+.layout-compact .skills-grid,
+.layout-compact .skill-row {
+    font-size: 8.5pt;
+    margin-bottom: 1pt;
+}</style>
+</head>
+<body class="layout-comfortable">
+    <div class="resume">
+
+        
+        <header class="header">
+            <h1 class="name">张三</h1>
+            <div class="contact-line">138-0000-0000 <span class="sep">|</span> zhangsan@example.com <span class="sep">|</span> 北京 <span class="sep">|</span> <a href="https://github.com/zhangsan">GitHub</a> <span class="sep">|</span> <a href="https://zhangsan.dev">博客</a>
+            </div>
+        </header>
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">个人简介</h2>
+            <p class="summary">6 年后端开发经验，专注高并发分布式系统设计。主导过日均 5000 万请求的交易系统重构，系统可用性从 99.9% 提升至 99.99%。</p>
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">工作经历</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>字节跳动</strong> — 高级后端工程师</span>
+                    <span class="entry-date">2021-03 – 至今</span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>主导电商交易核心链路重构，将订单处理延迟从 200ms 降至 50ms，QPS 承载能力提升 4 倍</li>
+                    
+                    <li>设计并落地分布式事务方案 (TCC)，解决跨服务数据一致性问题，资损率降至 0.001%</li>
+                    
+                    <li>搭建实时监控告警体系，故障发现时间从 15 分钟缩短至 30 秒</li>
+                    
+                </ul>
+                
+            </div>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>美团</strong> — 后端工程师</span>
+                    <span class="entry-date">2018-07 – 2021-02</span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>负责外卖配送调度系统，优化匹配算法使骑手平均配送时间缩短 12%</li>
+                    
+                    <li>主导 MySQL → TiDB 数据库迁移，支撑 10 倍数据量增长，查询延迟降低 40%</li>
+                    
+                </ul>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">项目经历</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title">
+                        <strong>统一网关平台</strong> — 技术负责人
+                    </span>
+                    <span class="entry-date">Go / gRPC / Envoy / Kubernetes
+                    </span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>从零搭建 API 网关，统一 200+ 微服务的流量入口，支持灰度发布和限流熔断</li>
+                    
+                    <li>日均处理 8000 万请求，P99 延迟 < 5ms</li>
+                    
+                </ul>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">教育背景</h2>
+            
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>北京大学</strong> — 硕士 · 计算机科学与技术</span>
+                    <span class="entry-date">2015-09 – 2018-06</span>
+                </div>
+                
+                <ul class="bullets">
+                    
+                    <li>国家奖学金</li>
+                    
+                </ul>
+                
+            </div>
+            
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">专业技能</h2>
+            <div class="skills-grid">
+                
+                <div class="skill-row">
+                    <span class="skill-label">编程语言：</span>
+                    <span class="skill-items">Go、Java、Python、SQL</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span class="skill-label">中间件：</span>
+                    <span class="skill-items">Redis、Kafka、Elasticsearch、TiDB</span>
+                </div>
+                
+                <div class="skill-row">
+                    <span class="skill-label">基础设施：</span>
+                    <span class="skill-items">Kubernetes、Docker、Prometheus、Grafana</span>
+                </div>
+                
+            </div>
+        </section>
+        
+
+        
+        
+        <section class="section">
+            <h2 class="section-title">其他</h2>
+            
+            <div class="skill-row">
+                <span class="skill-label">证书：</span>
+                <span class="skill-items">AWS Solutions Architect – Associate</span>
+            </div>
+            
+            <div class="skill-row">
+                <span class="skill-label">语言：</span>
+                <span class="skill-items">中文（母语）、英文（流利）</span>
+            </div>
+            
+        </section>
+        
+
+    </div>
+</body>
+</html>

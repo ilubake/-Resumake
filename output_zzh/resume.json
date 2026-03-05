@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "target_position": "前端开发工程师",
+    "template": "classic",
+    "layout_mode": "comfortable"
+  },
+  "basic_info": {
+    "name": "赵子华",
+    "phone": "158-3669-0153",
+    "email": "i_lubake@163.com",
+    "location": "上海",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/ilubake"
+      }
+    ]
+  },
+  "summary": "5 年前端开发经验，擅长 React / Vue / React Native / Taro 多端开发。在网易《我的世界》项目中，独立负责 5 个核心前端项目的开发与维护，涵盖 PC 客户端内嵌 H5、移动端 RN 客户端、小程序跨端应用及运营管理后台，服务数百万游戏玩家。",
+  "work_experience": [
+    {
+      "company": "网易",
+      "title": "前端开发工程师",
+      "start_date": "2023-04",
+      "end_date": "至今",
+      "bullets": [
+        "负责《我的世界》PC 端 Launcher 内嵌 H5 模块（React 18 + TypeScript），实现活动中心、抽奖系统、仓库管理等核心功能，服务数百万 PC 端玩家",
+        "基于 CEFSharp 设计并实现 H5 与 PC 客户端双向桥接通信架构，支持 20+ 种通信功能，采用动态 Token + MD5 签名保障请求安全",
+        "使用 Three.js 实现 Minecraft 角色皮肤 3D 实时预览组件，支持模型旋转与动画播放，结合资源缓存策略优化加载性能",
+        "主导基岩版资源中心跨端应用（Taro 3 + React），一套代码同时运行微信小程序与 H5，实现 15+ 分包按需加载，首屏加载优化 40%",
+        "开发 React Native 移动端客户端，负责核心页面与组件的 TypeScript 重构及功能迭代"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "MC PC 端 Launcher H5 活动系统",
+      "role": "核心开发",
+      "tech_stack": [
+        "React 18",
+        "TypeScript",
+        "Redux Toolkit",
+        "Three.js",
+        "SCSS"
+      ],
+      "bullets": [
+        "基于 Redux Entity Adapter 实现抽奖奖品数据规范化管理，配合虚拟列表优化大量数据渲染性能",
+        "封装统一请求层，实现请求缓存去重（50ms 防抖）、AbortController 中断管理及动态 Token 注入",
+        "实现路由级代码分割与 React.lazy 懒加载，结合 Webpack SplitChunks 分离第三方库，构建产物体积减少 30%"
+      ]
+    },
+    {
+      "name": "MC 基岩版资源中心（跨端小程序）",
+      "role": "核心开发",
+      "tech_stack": [
+        "Taro 3",
+        "React 17",
+        "Redux Toolkit",
+        "TypeScript",
+        "Less"
+      ],
+      "bullets": [
+        "设计跨端统一架构，通过条件编译与平台文件后缀方案处理微信小程序与 H5 的平台差异",
+        "自研 JS 瀑布流布局组件，解决小程序环境不支持 CSS Grid masonry 的问题",
+        "封装 useRequest / usePagingData 等自定义 Hooks，实现请求状态管理与分页数据自动化加载"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "商丘师范学院",
+      "degree": "本科",
+      "major": "社会工作",
+      "start_date": "2017-09",
+      "end_date": "2021-06",
+      "highlights": []
+    }
+  ],
+  "skills": {
+    "categories": [
+      {
+        "name": "前端框架",
+        "items": [
+          "React 18",
+          "Vue 2",
+          "React Native",
+          "Taro 3"
+        ]
+      },
+      {
+        "name": "语言",
+        "items": [
+          "TypeScript",
+          "JavaScript (ES6+)",
+          "HTML5",
+          "CSS3 / SCSS / Less"
+        ]
+      },
+      {
+        "name": "状态管理",
+        "items": [
+          "Redux Toolkit",
+          "Vuex",
+          "Zustand"
+        ]
+      },
+      {
+        "name": "工程化",
+        "items": [
+          "Webpack",
+          "Babel",
+          "ESLint",
+          "Prettier",
+          "GitLab CI/CD",
+          "Docker"
+        ]
+      }
+    ]
+  },
+  "additional": [
+    {
+      "category": "其他技能",
+      "items": [
+        "Three.js 3D 渲染",
+        "CEFSharp 桥接通信",
+        "微信小程序开发"
+      ]
+    },
+    {
+      "category": "语言",
+      "items": [
+        "中文（母语）",
+        "英文（读写）"
+      ]
+    }
+  ]
+}

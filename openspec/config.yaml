@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  项目名: 一简 Resumake
+  定位: AI 驱动的一页简历生成器
+  
+  架构:
+  - 对话层: CodeMaker AI 会话窗口 (信息收集、追问、内容优化、JSON生成)
+  - 渲染层: Python (Jinja2 + CDP, 系统浏览器 headless)
+  - 数据交换: JSON 文件持久化到磁盘
+  
+  技术栈:
+  - Python 3.11
+  - Pydantic (数据模型校验)
+  - Jinja2 (HTML 模板渲染)
+  - CDP Page.printToPDF (系统 Edge/Chrome headless)
+  - 系统字体
+  
+  核心约束:
+  - 输出严格一页 PDF
+  - 中文为主，兼顾英文
+  - AI 根据目标岗位智能筛选内容
+  - MVVM 架构: 数据驱动, 预览→确认→渲染
+  - AI 问答风格: 务实直接，不啰嗦
+
+rules:
+  proposal:
+    - 保持简洁务实，不要空话
+    - 必须包含技术实现细节
+  tasks:
+    - 每个任务聚焦单一模块
+    - 包含验收标准

@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "target_position": "高级后端工程师",
+    "template": "classic",
+    "layout_mode": "comfortable"
+  },
+  "basic_info": {
+    "name": "张三",
+    "phone": "138-0000-0000",
+    "email": "zhangsan@example.com",
+    "location": "北京",
+    "links": [
+      {"label": "GitHub", "url": "https://github.com/zhangsan"},
+      {"label": "博客", "url": "https://zhangsan.dev"}
+    ]
+  },
+  "summary": "6 年后端开发经验，专注高并发分布式系统设计。主导过日均 5000 万请求的交易系统重构，系统可用性从 99.9% 提升至 99.99%。",
+  "work_experience": [
+    {
+      "company": "字节跳动",
+      "title": "高级后端工程师",
+      "start_date": "2021-03",
+      "end_date": "至今",
+      "bullets": [
+        "主导电商交易核心链路重构，将订单处理延迟从 200ms 降至 50ms，QPS 承载能力提升 4 倍",
+        "设计并落地分布式事务方案 (TCC)，解决跨服务数据一致性问题，资损率降至 0.001%",
+        "搭建实时监控告警体系，故障发现时间从 15 分钟缩短至 30 秒"
+      ]
+    },
+    {
+      "company": "美团",
+      "title": "后端工程师",
+      "start_date": "2018-07",
+      "end_date": "2021-02",
+      "bullets": [
+        "负责外卖配送调度系统，优化匹配算法使骑手平均配送时间缩短 12%",
+        "主导 MySQL → TiDB 数据库迁移，支撑 10 倍数据量增长，查询延迟降低 40%"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "统一网关平台",
+      "role": "技术负责人",
+      "tech_stack": ["Go", "gRPC", "Envoy", "Kubernetes"],
+      "bullets": [
+        "从零搭建 API 网关，统一 200+ 微服务的流量入口，支持灰度发布和限流熔断",
+        "日均处理 8000 万请求，P99 延迟 < 5ms"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "北京大学",
+      "degree": "硕士",
+      "major": "计算机科学与技术",
+      "start_date": "2015-09",
+      "end_date": "2018-06",
+      "highlights": ["国家奖学金"]
+    }
+  ],
+  "skills": {
+    "categories": [
+      {"name": "编程语言", "items": ["Go", "Java", "Python", "SQL"]},
+      {"name": "中间件", "items": ["Redis", "Kafka", "Elasticsearch", "TiDB"]},
+      {"name": "基础设施", "items": ["Kubernetes", "Docker", "Prometheus", "Grafana"]}
+    ]
+  },
+  "additional": [
+    {"category": "证书", "items": ["AWS Solutions Architect – Associate"]},
+    {"category": "语言", "items": ["中文（母语）", "英文（流利）"]}
+  ]
+}

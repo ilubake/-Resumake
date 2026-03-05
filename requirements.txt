@@ -1,0 +1,6 @@
+pydantic>=2.5,<3
+jinja2>=3.1,<4
+
+# PDF 引擎 (自动检测)
+# weasyprint>=61,<63        # Docker 环境用这个
+# Windows 临时方案: 直接调用系统 Chrome/Edge headless，零额外依赖

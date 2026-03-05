@@ -1,0 +1,12 @@
+# ═══════════════════════════════════════════════════════
+# 一简 Resumake — Docker Compose
+# ═══════════════════════════════════════════════════════
+
+services:
+  resumake:
+    build: .
+    image: resumake:latest
+    volumes:
+      - ./output:/app/output
+      - ./input:/app/input
+    working_dir: /app

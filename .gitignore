@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Output
+output/*.pdf
+output/*.html
+output/*.json
+!output/.gitkeep
+
+# Input (用户数据)
+input/*.json
+!input/resume.example.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/

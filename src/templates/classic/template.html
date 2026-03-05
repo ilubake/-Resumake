@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.basic_info.name }} — {{ resume.meta.target_position }}</title>
+    <style>{{ css }}</style>
+</head>
+<body class="layout-{{ layout_mode }}">
+    <div class="resume">
+
+        {# ── 基本信息 ─────────────────────────── #}
+        <header class="header">
+            <h1 class="name">{{ resume.basic_info.name }}</h1>
+            <div class="contact-line">
+                {%- set items = [] -%}
+                {%- if resume.basic_info.phone -%}
+                    {%- set _ = items.append(resume.basic_info.phone) -%}
+                {%- endif -%}
+                {%- if resume.basic_info.email -%}
+                    {%- set _ = items.append(resume.basic_info.email) -%}
+                {%- endif -%}
+                {%- if resume.basic_info.location -%}
+                    {%- set _ = items.append(resume.basic_info.location) -%}
+                {%- endif -%}
+                {%- for link in resume.basic_info.links -%}
+                    {%- set _ = items.append('<a href="' + link.url + '">' + link.label + '</a>') -%}
+                {%- endfor -%}
+                {{ items | join(' <span class="sep">|</span> ') }}
+            </div>
+        </header>
+
+        {# ── 个人简介 ─────────────────────────── #}
+        {% if resume.summary %}
+        <section class="section">
+            <h2 class="section-title">个人简介</h2>
+            <p class="summary">{{ resume.summary }}</p>
+        </section>
+        {% endif %}
+
+        {# ── 工作经历 ─────────────────────────── #}
+        {% if resume.work_experience %}
+        <section class="section">
+            <h2 class="section-title">工作经历</h2>
+            {% for job in resume.work_experience %}
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>{{ job.company }}</strong> — {{ job.title }}</span>
+                    <span class="entry-date">{{ job.start_date }} – {{ job.end_date }}</span>
+                </div>
+                {% if job.bullets %}
+                <ul class="bullets">
+                    {% for bullet in job.bullets %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {# ── 项目经历 ─────────────────────────── #}
+        {% if resume.projects %}
+        <section class="section">
+            <h2 class="section-title">项目经历</h2>
+            {% for proj in resume.projects %}
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title">
+                        <strong>{{ proj.name }}</strong>
+                        {%- if proj.role %} — {{ proj.role }}{% endif %}
+                    </span>
+                    <span class="entry-date">
+                        {%- if proj.tech_stack %}{{ proj.tech_stack | join(' / ') }}{% endif %}
+                    </span>
+                </div>
+                {% if proj.bullets %}
+                <ul class="bullets">
+                    {% for bullet in proj.bullets %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {# ── 教育背景 ─────────────────────────── #}
+        {% if resume.education %}
+        <section class="section">
+            <h2 class="section-title">教育背景</h2>
+            {% for edu in resume.education %}
+            <div class="entry">
+                <div class="entry-header">
+                    <span class="entry-title"><strong>{{ edu.school }}</strong> — {{ edu.degree }} · {{ edu.major }}</span>
+                    <span class="entry-date">{{ edu.start_date }} – {{ edu.end_date }}</span>
+                </div>
+                {% if edu.highlights %}
+                <ul class="bullets">
+                    {% for h in edu.highlights %}
+                    <li>{{ h }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {# ── 技能 ─────────────────────────────── #}
+        {% if resume.skills.categories %}
+        <section class="section">
+            <h2 class="section-title">专业技能</h2>
+            <div class="skills-grid">
+                {% for cat in resume.skills.categories %}
+                <div class="skill-row">
+                    <span class="skill-label">{{ cat.name }}：</span>
+                    <span class="skill-items">{{ cat.items | join('、') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {# ── 附加信息 ─────────────────────────── #}
+        {% if resume.additional %}
+        <section class="section">
+            <h2 class="section-title">其他</h2>
+            {% for extra in resume.additional %}
+            <div class="skill-row">
+                <span class="skill-label">{{ extra.category }}：</span>
+                <span class="skill-items">{{ extra.items | join('、') }}</span>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+    </div>
+</body>
+</html>
